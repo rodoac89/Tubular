@@ -49,8 +49,12 @@ import org.schabi.newpipe.extractor.kiosk.KioskInfo;
 import org.schabi.newpipe.extractor.linkhandler.ListLinkHandler;
 import org.schabi.newpipe.extractor.playlist.PlaylistInfo;
 import org.schabi.newpipe.extractor.returnyoutubedislike.ReturnYouTubeDislikeApiSettings;
+import org.schabi.newpipe.extractor.returnyoutubedislike.ReturnYouTubeDislikeExtractorHelper;
 import org.schabi.newpipe.extractor.search.SearchInfo;
 import org.schabi.newpipe.extractor.sponsorblock.SponsorBlockApiSettings;
+import org.schabi.newpipe.extractor.sponsorblock.SponsorBlockExtractorHelper;
+import org.schabi.newpipe.extractor.sponsorblock.SponsorBlockSegment;
+import org.schabi.newpipe.extractor.stream.Description;
 import org.schabi.newpipe.extractor.stream.StreamInfo;
 import org.schabi.newpipe.extractor.stream.StreamInfoItem;
 import org.schabi.newpipe.extractor.suggestion.SuggestionExtractor;
@@ -120,11 +124,29 @@ public final class ExtractorHelper {
                                                    final boolean forceLoad) {
         checkServiceId(serviceId);
         return checkCache(forceLoad, serviceId, url, InfoCache.Type.STREAM,
-                Single.fromCallable(() -> StreamInfo.getInfo(
-                        NewPipe.getService(serviceId),
-                        url,
-                        buildSponsorBlockApiSettings(context),
-                        buildReturnYouTubeDislikeApiSettings(context))));
+                Single.fromCallable(() -> {
+                    final StreamInfo info = StreamInfo.getInfo(
+                            NewPipe.getService(serviceId), url);
+                    final SponsorBlockApiSettings sponsorBlockApiSettings =
+                            buildSponsorBlockApiSettings(context);
+                    if (sponsorBlockApiSettings != null) {
+                        YoutubeStreamExtras.setSponsorBlockSegments(info,
+                                SponsorBlockExtractorHelper.getSegments(
+                                        info, sponsorBlockApiSettings));
+                    } else {
+                        YoutubeStreamExtras.setSponsorBlockSegments(
+                                info, new SponsorBlockSegment[0]);
+                    }
+                    final ReturnYouTubeDislikeApiSettings rydSettings =
+                            buildReturnYouTubeDislikeApiSettings(context);
+                    if (rydSettings != null) {
+                        YoutubeStreamExtras.setRydInfo(info,
+                                ReturnYouTubeDislikeExtractorHelper.getInfo(info, rydSettings));
+                    } else {
+                        YoutubeStreamExtras.setRydInfo(info, null);
+                    }
+                    return info;
+                }));
     }
 
     private static ReturnYouTubeDislikeApiSettings buildReturnYouTubeDislikeApiSettings(
@@ -344,7 +366,10 @@ public final class ExtractorHelper {
                             .append(Localization.DOT_SEPARATOR);
                 }
 
-                String content = metaInfo.getContent().getContent().trim();
+                final Description description = metaInfo.getContent();
+                String content = description == null || description.content() == null
+                        ? ""
+                        : description.content().trim();
                 if (content.endsWith(".")) {
                     content = content.substring(0, content.length() - 1); // remove . at end
                 }

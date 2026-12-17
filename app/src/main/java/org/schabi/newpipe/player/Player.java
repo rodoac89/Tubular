@@ -127,11 +127,12 @@ import org.schabi.newpipe.util.DependentPreferenceHelper;
 import org.schabi.newpipe.util.ExtractorHelper;
 import org.schabi.newpipe.util.ListHelper;
 import org.schabi.newpipe.util.NavigationHelper;
+import org.schabi.newpipe.util.SerializedCache;
+import org.schabi.newpipe.util.SponsorBlockHelper;
 import org.schabi.newpipe.util.SponsorBlockMode;
 import org.schabi.newpipe.util.SponsorBlockSecondaryMode;
-import org.schabi.newpipe.util.SponsorBlockHelper;
-import org.schabi.newpipe.util.SerializedCache;
 import org.schabi.newpipe.util.StreamTypeUtil;
+import org.schabi.newpipe.util.YoutubeStreamExtras;
 import org.schabi.newpipe.util.image.CoilHelper;
 
 import java.util.List;
@@ -2616,7 +2617,8 @@ public final class Player implements PlaybackListener, Listener {
 
     public Optional<SponsorBlockSegment> getSkippableSponsorBlockSegment(final int progress) {
         return getCurrentStreamInfo().map(info -> {
-            final SponsorBlockSegment[] sponsorBlockSegments = info.getSponsorBlockSegments();
+            final SponsorBlockSegment[] sponsorBlockSegments =
+                    YoutubeStreamExtras.getSponsorBlockSegments(info);
             if (sponsorBlockSegments == null) {
                 return null;
             }
