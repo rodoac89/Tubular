@@ -24,6 +24,7 @@ import org.schabi.newpipe.extractor.sponsorblock.SponsorBlockSegment;
 import org.schabi.newpipe.extractor.stream.StreamInfo;
 import org.schabi.newpipe.local.sponsorblock.SponsorBlockDataManager;
 import org.schabi.newpipe.util.SponsorBlockHelper;
+import org.schabi.newpipe.util.YoutubeStreamExtras;
 import org.schabi.newpipe.util.SponsorBlockMode;
 
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
@@ -70,7 +71,8 @@ public class SponsorBlockFragment
         }
 
         segmentListAdapter = new SponsorBlockSegmentListAdapter(context, this);
-        segmentListAdapter.setItems(streamInfo.getSponsorBlockSegments());
+        segmentListAdapter.setItems(
+                YoutubeStreamExtras.getSponsorBlockSegments(streamInfo));
     }
 
     @Override
@@ -228,7 +230,8 @@ public class SponsorBlockFragment
             return;
         }
 
-        segmentListAdapter.setItems(streamInfo.getSponsorBlockSegments());
+        segmentListAdapter.setItems(
+                YoutubeStreamExtras.getSponsorBlockSegments(streamInfo));
     }
 
     private void doMarkPendingSegment(final boolean isStart) {

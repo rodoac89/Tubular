@@ -110,7 +110,8 @@ public final class SponsorBlockHelper {
     ) {
         seekBar.clearMarkers();
 
-        final SponsorBlockSegment[] sponsorBlockSegments = streamInfo.getSponsorBlockSegments();
+        final SponsorBlockSegment[] sponsorBlockSegments =
+                YoutubeStreamExtras.getSponsorBlockSegments(streamInfo);
 
         if (sponsorBlockSegments == null) {
             return;
